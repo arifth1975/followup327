@@ -1136,21 +1136,19 @@ function attTbl(rows,w){
 }
 function dailyPage(k){
   var d=getDay(k),n=doneOf(d.c),r=n?n/N:null;
-  var cum=period("0000-01-01",k);
   var fol=n>0;
   var h=hd("تقرير الأداء الإشرافي اليومي",dayName(k)+" "+dmy(k)+" — "+hijri(k));
   h+='<div class="kp"><div><b>'+(fol?'نعم':'لا')+'</b><span>يوم متابعة</span></div><div class="g"><b>'+n+'</b><span>بنود منفذة ✓</span></div><div class="r"><b>'+(fol?N-n:'—')+'</b><span>بنود غير منفذة ✗</span></div><div class="'+rc(r)+'"><b>'+pct(r)+'</b><span>نسبة التنفيذ اليومية</span></div></div>';
-  h+='<table><thead><tr><th style="width:110px">المحور</th><th style="width:28px">#</th><th>بند المتابعة</th><th style="width:78px">حالة اليوم</th><th style="width:92px">التراكمي حتى اليوم (تم ÷ أيام)</th><th style="width:60px">النسبة</th></tr></thead><tbody>';
+  h+='<table><thead><tr><th style="width:110px">المحور</th><th style="width:28px">#</th><th>بند المتابعة</th><th style="width:110px">حالة اليوم</th></tr></thead><tbody>';
   ITEMS.forEach(function(x,idx){
-    var done=!!d.c[x.i],cd=cum.itemDone[x.i],cr=cum.days?cd/cum.days:null;
+    var done=!!d.c[x.i];
     h+='<tr class="'+(idx%2?'alt':'')+'">';
     if(x.first)h+='<td class="gp" rowspan="'+x.span+'">'+esc(x.g)+'</td>';
-    h+='<td>'+(x.i+1)+'</td><td class="tl">'+esc(x.t)+'</td><td>'+(done?'<span class="y">✓ تم</span>':'<span class="n">✗ لم يتم</span>')+'</td><td>'+cd+' ÷ '+cum.days+'</td><td>'+pcell(cr)+'</td></tr>';
+    h+='<td>'+(x.i+1)+'</td><td class="tl">'+esc(x.t)+'</td><td>'+(done?'<span class="y">✓ تم</span>':'<span class="n">✗ لم يتم</span>')+'</td></tr>';
   });
   h+='</tbody></table>';
   h+='<h4>الحضور والغياب</h4>'+attTbl(attRows(d.att));
-  h+='<div class="two" style="margin-top:6px"><div style="flex:1"><h4>ملاحظات اليوم</h4><div class="nbox">'+(d.n?esc(d.n):'<span style="color:#8a97a5">لا توجد ملاحظات</span>')+'</div></div>';
-  h+='<div style="width:250px"><h4>الموقف التراكمي حتى '+dmy(k)+'</h4><table><tbody><tr><td class="tl">أيام المتابعة</td><td><b>'+cum.days+'</b></td></tr><tr><td class="tl">البنود المنفذة ✓</td><td><b>'+cum.done+'</b></td></tr><tr><td class="tl">البنود غير المنفذة ✗</td><td><b>'+cum.notDone+'</b></td></tr><tr><td class="tl">نسبة التنفيذ</td><td>'+pcell(cum.rate)+'</td></tr></tbody></table></div></div>';
+  h+='<div style="margin-top:6px"><h4>ملاحظات اليوم</h4><div class="nbox">'+(d.n?esc(d.n):'<span style="color:#8a97a5">لا توجد ملاحظات</span>')+'</div></div>';
   if(!fol)h+='<div class="note-s">لم تُسجَّل متابعة لهذا اليوم (لم يُؤشَّر أي بند)، لذلك لا يُحتسب يوم متابعة.</div>';
   return {html:h,land:false};
 }
@@ -1314,7 +1312,6 @@ function periodPages(sp){
   var pages=[];
   var miss=0;
   if(sp.t!=="all"){miss=workdaysIn(from,to).filter(function(k){return !(store.days[k]&&doneOf(store.days[k].c)>0);}).length;}
-  var T=attTotals(P.rows),hasT=hasAtt(T);
   var p1=hd(title,sub);
   p1+='<div class="kp"><div><b>'+P.days+'</b><span>أيام تمت متابعتها</span></div><div class="g"><b>'+P.done+'</b><span>إجمالي البنود المنفذة ✓</span></div><div class="r"><b>'+P.notDone+'</b><span>إجمالي البنود غير المنفذة ✗</span></div><div class="'+rc(P.rate)+'"><b>'+pct(P.rate)+'</b><span>نسبة التنفيذ (✓ ÷ إجمالي البنود في الأيام المتابعة)</span></div></div>';
   p1+='<div class="two"><div style="width:690px"><h4 style="margin-top:0">حسب البند</h4><table><thead><tr><th style="width:96px">المحور</th><th style="width:26px">#</th><th>بند المتابعة</th><th style="width:48px">✓ تم</th><th style="width:56px">✗ لم يتم</th><th style="width:96px">نسبة التنفيذ</th></tr></thead><tbody>';
@@ -1322,7 +1319,7 @@ function periodPages(sp){
     var d=P.itemDone[x.i],r=P.days?d/P.days:null;
     p1+='<tr class="'+(idx%2?'alt':'')+'">'+(x.first?'<td class="gp" rowspan="'+x.span+'" style="font-size:11.5px;width:96px">'+esc(x.g)+'</td>':'')+'<td>'+(x.i+1)+'</td><td class="tl" style="font-size:11.5px">'+esc(x.t)+'</td><td>'+d+'</td><td>'+(P.days-d)+'</td><td>'+pcell(r)+'</td></tr>';
   });
-  p1+='</tbody></table></div><div style="flex:1"><h4 style="margin-top:0">نسبة التنفيذ اليومية (%)</h4>'+chartSvg(P.fol.map(function(r){return {key:r.key,rate:r.done/N};}),340,hasT?210:300)+'<div class="note-s">'+(sp.t!=="all"?'أيام عمل (الأحد–الخميس) بلا متابعة مسجّلة ضمن الفترة: <b>'+miss+'</b>.':'')+'<br>اليوم الذي لا يُؤشَّر فيه أي بند لا يُحسب يوم متابعة.</div>'+(hasT?'<h4>الحضور والغياب — مجموع الفترة</h4>'+attTbl(attRows(T)).replace(/<th style="width:\d+px">/g,'<th>'):'')+'</div></div>';
+  p1+='</tbody></table></div><div style="flex:1"><h4 style="margin-top:0">نسبة التنفيذ اليومية (%)</h4>'+chartSvg(P.fol.map(function(r){return {key:r.key,rate:r.done/N};}),340,300)+'<div class="note-s">'+(sp.t!=="all"?'أيام عمل (الأحد–الخميس) بلا متابعة مسجّلة ضمن الفترة: <b>'+miss+'</b>.':'')+'<br>اليوم الذي لا يُؤشَّر فيه أي بند لا يُحسب يوم متابعة.</div>'+'</div></div>';
   pages.push({html:p1,land:true});
   if(P.days)pages.push(chartsPage({from:from,to:to}));
 
@@ -1372,11 +1369,6 @@ function periodPages(sp){
         ATT.forEach(function(c){var v=r.att[c.k];h+='<td><span class="y" style="font-size:13px">'+dsh(v[0])+'</span></td><td><span class="n" style="font-size:13px">'+dsh(v[1])+'</span></td><td>'+pcell(attRate(v[0],v[1]))+'</td>';});
         h+='</tr>';
       });
-      if(ci===ach.length-1){
-        h+='<tr style="background:#DDEBF7"><td colspan="2"><b>الإجمالي</b></td>';
-        ATT.forEach(function(c){var v=T[c.k];h+='<td><b>'+dsh(v[0])+'</b></td><td><b>'+dsh(v[1])+'</b></td><td>'+pcell(attRate(v[0],v[1]))+'</td>';});
-        h+='</tr>';
-      }
       h+='</tbody></table>';
       pages.push({html:h,land:true});
     });
