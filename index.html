@@ -1313,7 +1313,7 @@ function periodPages(sp){
   var miss=0;
   if(sp.t!=="all"){miss=workdaysIn(from,to).filter(function(k){return !(store.days[k]&&doneOf(store.days[k].c)>0);}).length;}
   var p1=hd(title,sub);
-  p1+='<div class="kp"><div><b>'+P.days+'</b><span>أيام تمت متابعتها</span></div><div class="g"><b>'+P.done+'</b><span>إجمالي البنود المنفذة ✓</span></div><div class="r"><b>'+P.notDone+'</b><span>إجمالي البنود غير المنفذة ✗</span></div><div class="'+rc(P.rate)+'"><b>'+pct(P.rate)+'</b><span>نسبة التنفيذ (✓ ÷ إجمالي البنود في الأيام المتابعة)</span></div></div>';
+  p1+='<div class="kp"><div><b>'+P.days+'</b><span>أيام تمت متابعتها</span></div><div class="'+rc(P.rate)+'"><b>'+pct(P.rate)+'</b><span>نسبة التنفيذ (✓ ÷ إجمالي البنود في الأيام المتابعة)</span></div></div>';
   p1+='<div class="two"><div style="width:690px"><h4 style="margin-top:0">حسب البند</h4><table><thead><tr><th style="width:96px">المحور</th><th style="width:26px">#</th><th>بند المتابعة</th><th style="width:48px">✓ تم</th><th style="width:56px">✗ لم يتم</th><th style="width:96px">نسبة التنفيذ</th></tr></thead><tbody>';
   ITEMS.forEach(function(x,idx){
     var d=P.itemDone[x.i],r=P.days?d/P.days:null;
